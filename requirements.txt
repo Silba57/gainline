@@ -1,0 +1,8 @@
+ultralytics>=8.4      # YOLO26 detection
+opencv-python>=4.10   # video I/O, SIFT, geometry
+numpy
+scipy                 # least squares calibration, filters, Hungarian assignment
+scikit-learn          # KMeans (teams), DBSCAN (breakdowns)
+pillow                # HUD typography
+tqdm
+anthropic             # optional: AI match report (scripts/report.py)

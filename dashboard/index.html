@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GainLine · AI Rugby Analytics</title>
+<style>
+  :root {
+    --bg: #0b0c0e; --panel: #14161a; --panel2: #1b1e23; --line: #2a2e35;
+    --text: #f2f3f5; --muted: #9aa0a8; --gain: #FFD60A; --gap: #FF2E63;
+    --dark: #FF8C42; --light: #4CC9F0; --ref: #C77DFF; --open: #06D6A0;
+    --font: "Avenir Next Condensed", "Avenir Next", "Helvetica Neue", Arial, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text); font-family: var(--font); }
+  header { display: flex; align-items: center; gap: 18px; padding: 18px 28px; border-bottom: 1px solid var(--line); }
+  .brand { display: flex; align-items: center; gap: 12px; }
+  .brand .bar { width: 6px; height: 40px; background: var(--gain); }
+  .brand h1 { margin: 0; font-size: 34px; font-weight: 800; letter-spacing: 1px; }
+  .brand span { color: var(--gain); font-weight: 600; font-size: 15px; letter-spacing: 2px; }
+  header .sub { color: var(--muted); font-size: 15px; margin-left: auto; text-align: right; }
+  header .sub a { color: var(--muted); }
+  main { padding: 20px 28px 40px; display: grid; gap: 18px; grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 16px; }
+  .card h2 { margin: 0 0 12px; font-size: 15px; letter-spacing: 2px; color: var(--muted); font-weight: 600; }
+  video { width: 100%; border-radius: 8px; display: block; background: #000; }
+  .controls { display: flex; align-items: center; gap: 12px; margin-top: 10px; flex-wrap: wrap; }
+  button { background: var(--panel2); color: var(--text); border: 1px solid var(--line); border-radius: 8px;
+           padding: 7px 14px; font-family: var(--font); font-size: 15px; font-weight: 600; cursor: pointer; }
+  button:hover { border-color: #444; }
+  button.on { background: var(--gain); color: #111; border-color: var(--gain); }
+  #radar { width: 100%; display: block; border-radius: 8px; background: #20402a; }
+  .legend { display: flex; gap: 14px; flex-wrap: wrap; font-size: 14px; color: var(--muted); margin-top: 10px; }
+  .dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 6px; vertical-align: 0; }
+  .kpis { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; }
+  @media (min-width: 1200px) { .kpis { grid-template-columns: repeat(7, 1fr); } }
+  .kpi { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; }
+  .kpi .k { color: var(--muted); font-size: 13px; letter-spacing: 1.5px; font-weight: 600; }
+  .kpi .v { font-size: clamp(22px, 1.9vw, 30px); font-weight: 800; margin-top: 4px; white-space: nowrap; }
+  .kpi .s { color: var(--muted); font-size: 14px; margin-top: 2px; }
+  .kpi.hl { border-color: var(--gain); }
+  .kpi.hl .v { color: var(--gain); }
+  .full { grid-column: 1 / -1; }
+  #timeline { width: 100%; height: 72px; display: block; cursor: pointer; }
+  #livestats { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 18px; margin-top: 12px; font-size: 16px; }
+  #livestats .k { color: var(--muted); font-size: 13px; letter-spacing: 1.5px; font-weight: 600; }
+  table { width: 100%; border-collapse: collapse; font-size: 15px; }
+  th, td { text-align: left; padding: 7px 8px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+  th { color: var(--muted); font-weight: 600; font-size: 13px; letter-spacing: 1px; cursor: pointer; }
+  td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+  .bar { height: 8px; border-radius: 4px; display: inline-block; vertical-align: middle; }
+  .heat { display: grid; grid-template-columns: 1fr; gap: 12px; }
+  .heat img { width: 100%; border-radius: 8px; display: block; }
+  .heat div { color: var(--muted); font-size: 14px; margin-top: 6px; }
+  #chart { width: 100%; height: 230px; display: block; }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+  .two.right { grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr); }
+  .phase { display: grid; grid-template-columns: 54px 1fr auto; gap: 4px 14px; align-items: center; padding: 10px 0;
+           border-bottom: 1px solid var(--line); cursor: pointer; }
+  .phase:last-child { border-bottom: 0; }
+  .phase .id { font-size: 26px; font-weight: 800; color: var(--gain); }
+  .phase .t { color: var(--muted); font-size: 14px; }
+  .phase .g { font-size: 24px; font-weight: 800; text-align: right; }
+  .phase .track { grid-column: 2 / 4; height: 8px; background: var(--panel2); border-radius: 4px; overflow: hidden; }
+  .phase .track i { display: block; height: 100%; background: var(--gain); }
+  #report { font-size: 17px; line-height: 1.55; }
+  #report h3 { font-size: 16px; letter-spacing: 1.5px; color: var(--gain); margin: 14px 0 4px; }
+  #report p { margin: 6px 0; }
+  #report ul { margin: 6px 0; padding-left: 20px; }
+  #report .note { color: var(--muted); font-size: 13px; margin-top: 10px; }
+  footer { color: var(--muted); font-size: 13px; padding: 0 28px 30px; line-height: 1.6; }
+  @media (max-width: 1000px) { main { grid-template-columns: 1fr; } .two, .two.right { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<header>
+  <div class="brand"><div class="bar"></div><h1>GAINLINE</h1><span>AI RUGBY ANALYTICS</span></div>
+  <div class="sub" id="sub"></div>
+</header>
+<main>
+  <section class="card">
+    <h2>VIDÉO ANALYSÉE</h2>
+    <video id="vid" src="data/gainline_broadcast.mp4" muted playsinline preload="auto"></video>
+    <div class="controls">
+      <button id="play">▶ Lecture</button>
+      <button id="slow">Ralenti ×0,25</button>
+      <span id="time" style="color:var(--muted);font-size:15px"></span>
+    </div>
+  </section>
+  <section class="card">
+    <h2>RADAR TACTIQUE 2D · SYNCHRONISÉ</h2>
+    <canvas id="radar"></canvas>
+    <div class="controls">
+      <button id="tVor" class="on">Contrôle de l'espace</button>
+      <button id="tFov" class="on">Champ caméra</button>
+      <button id="tTrail" class="on">Traînées</button>
+    </div>
+    <div class="legend" id="legend"></div>
+    <div id="livestats"></div>
+  </section>
+  <section class="kpis" id="kpis"></section>
+  <section class="card full">
+    <h2>CHRONOLOGIE DES PHASES · CLIQUER POUR NAVIGUER</h2>
+    <canvas id="timeline"></canvas>
+  </section>
+  <section class="card full two">
+    <div>
+      <h2>TERRAIN GAGNÉ AU FIL DU TEMPS (m)</h2>
+      <canvas id="chart"></canvas>
+    </div>
+    <div>
+      <h2>PHASES DE JEU DÉTECTÉES</h2>
+      <div id="phases"></div>
+    </div>
+  </section>
+  <section class="card full" id="reportCard" hidden>
+    <h2>RAPPORT D'ANALYSE · RÉDIGÉ PAR CLAUDE À PARTIR DES DONNÉES</h2>
+    <div id="report"></div>
+  </section>
+  <section class="card full two right">
+    <div>
+      <h2>CARTES DE CHALEUR</h2>
+      <div class="heat">
+        <div><img src="data/heatmap_dark.png" alt="Heatmap équipe sombre"><div id="hd"></div></div>
+        <div><img src="data/heatmap_light.png" alt="Heatmap équipe claire"><div id="hl"></div></div>
+      </div>
+    </div>
+    <div>
+      <h2>JOUEURS SUIVIS (≥ 2 s) · VITESSE, DISTANCE, SPRINTS</h2>
+      <div style="max-height:420px;overflow:auto"><table id="players"></table></div>
+    </div>
+  </section>
+</main>
+<footer id="foot"></footer>
+<script>
+const $ = (id) => document.getElementById(id);
+const fmt = (v, d = 1) => v == null ? "—" : Number(v).toFixed(d).replace(".", ",");
+const sgn = (v, d = 1) => v == null ? "—" : (v >= 0 ? "+" : "−") + fmt(Math.abs(v), d);
+let D, F, meta, teamCol = {}, show = { vor: true, fov: true, trail: true };
+const DARK = 0, LIGHT = 1, REF = 2;
+const teamKey = (t) => t === 0 ? "dark" : "light";
+
+fetch("data/analysis.json").then(r => r.json()).then(init);
+
+function init(data) {
+  D = data; F = data.frames; meta = data.meta;
+  teamCol = { 0: meta.teams.dark.color, 1: meta.teams.light.color, 2: meta.teams.referee.color };
+  const src = meta.source || {};
+  $("sub").innerHTML = `${meta.subtitle || src.title || ""}<br>Source : <a href="${src.url}">${src.author || ""}</a> · ${src.license || ""}`;
+  $("legend").innerHTML = [
+    [teamCol[0], meta.teams.dark.name], [teamCol[1], meta.teams.light.name], [teamCol[2], "Arbitre"],
+    [meta.colors.gain, "Ligne d'avantage"], [meta.colors.gap, "Intervalle défensif > 10 m"]]
+    .map(([c, n]) => `<span><i class="dot" style="background:${c}"></i>${n}</span>`).join("");
+  const tr = D.summary.tracking || {};
+  const rms = Object.values(tr.calibration_line_rms_px || {});
+  $("foot").innerHTML = `Pipeline : détection YOLO26 · calibration 3D de la caméra par les lignes du terrain` +
+    (rms.length ? ` (erreur moyenne ${fmt(rms.reduce((a, b) => a + b, 0) / rms.length)} px, joueurs mesurés à ${fmt(tr.player_height_median_m, 2)} m en médiane)` : "") +
+    ` · suivi de la rotation caméra par SIFT · suivi multi-joueurs Kalman sur le plan du terrain + lissage RTS · équipes par clustering couleur · analyse tactique rugby.<br>` +
+    `${meta.n_frames} images à ${fmt(meta.fps, 0)} i/s · ${fmt(tr.players_per_frame_avg)} joueurs suivis par image en moyenne · ${fmt((tr.reliable_speed_share || 0) * 100, 0)} % des vitesses jugées fiables (les autres sont masquées).`;
+  kpis(); phases(); table(); chart(); setupRadar(); timeline(); report();
+  const v = $("vid");
+  $("play").onclick = () => v.paused ? v.play() : v.pause();
+  v.onplay = () => $("play").textContent = "❚❚ Pause";
+  v.onpause = () => $("play").textContent = "▶ Lecture";
+  v.addEventListener("seeked", draw); v.addEventListener("timeupdate", draw);
+  const t0 = parseFloat(new URLSearchParams(location.search).get("t"));  // e.g. index.html?t=15
+  if (t0 > 0) { const go = () => seek(t0); v.readyState >= 1 ? go() : v.addEventListener("loadedmetadata", go, { once: true }); }
+  $("slow").onclick = () => { v.playbackRate = v.playbackRate === 1 ? 0.25 : 1; $("slow").classList.toggle("on", v.playbackRate !== 1); };
+  for (const [id, k] of [["tVor", "vor"], ["tFov", "fov"], ["tTrail", "trail"]])
+    $(id).onclick = () => { show[k] = !show[k]; $(id).classList.toggle("on", show[k]); draw(); };
+  const loop = () => { draw(); requestAnimationFrame(loop); };
+  loop();
+}
+
+function frameIdx() {
+  const v = $("vid");
+  return Math.max(0, Math.min(F.length - 1, Math.round((v.currentTime || 0) * meta.fps)));
+}
+const seek = (t) => { $("vid").currentTime = t; };
+
+function kpis() {
+  const s = D.summary, d = s.teams.dark, l = s.teams.light, fp = s.fastest_player, tr = s.tracking || {};
+  const att = s.attack_team ? s.teams[s.attack_team] : null, def = s.attack_team ? s.teams[s.attack_team === "dark" ? "light" : "dark"] : null;
+  const ph = s.phases || [];
+  const items = [
+    ["TERRAIN GAGNÉ", `${sgn(s.ground_gained_m)} m`, att ? `par les ${att.name} en ${fmt(s.duration_s)} s` : "", true],
+    ["REGROUPEMENTS", `${s.breakdowns}`, `${fmt(s.breakdown_time_share * 100, 0)} % du temps · ${ph.length ? fmt(ph.reduce((a, p) => a + (p.speed_ms || 0), 0) / ph.length, 2) + " m/s d'avancée" : ""}`],
+    ["LIGNE DÉFENSIVE", def ? `${sgn(def.defence_line_speed_ms, 2)} m/s` : "—", def ? `${def.name} · ${def.defence_line_speed_ms < 0 ? "recule" : "monte"} (médiane) · ${fmt(def.defenders_in_line_avg)} alignés` : ""],
+    ["INTERVALLES", def ? `${fmt((def.defence_gap_share || 0) * 100, 0)} %` : "—", def ? `du temps, trou > 10 m près du regroupement · max ${fmt(def.defence_max_gap_m)} m` : ""],
+    ["VITESSE MAX", fp ? `${fmt(fp.speed_kmh)} km/h` : "—", fp ? `n°${fp.id} · ${meta.teams[fp.team].name} · à ${fmt(fp.at_s)} s` : ""],
+    ["DISTANCE PARCOURUE", `${fmt(d.distance_total_m, 0)} / ${fmt(l.distance_total_m, 0)} m`, `${d.name} / ${l.name} · somme des joueurs`],
+    ["SUIVI", fmt(tr.players_per_frame_avg), `joueurs par image · ${tr.tracks_over_2s ?? "—"} pistes ≥ 2 s`],
+  ];
+  $("kpis").innerHTML = items.map(([k, v, s, hl]) => `<div class="kpi${hl ? " hl" : ""}"><div class="k">${k}</div><div class="v">${v}</div><div class="s">${s}</div></div>`).join("");
+  $("hd").innerHTML = `<i class="dot" style="background:${teamCol[0]}"></i>${meta.teams.dark.name}`;
+  $("hl").innerHTML = `<i class="dot" style="background:${teamCol[1]}"></i>${meta.teams.light.name}`;
+}
+
+function phases() {
+  const ph = D.summary.phases || [];
+  const gmax = Math.max(1, ...ph.map(p => Math.abs(p.gain_m || 0)));
+  $("phases").innerHTML = ph.map(p => `<div class="phase" data-t="${p.start_s}">
+      <div class="id">R${p.id}</div>
+      <div><div>Regroupement · attaque ${p.attack ? meta.teams[p.attack].name : "—"}</div>
+        <div class="t">${fmt(p.start_s)} → ${fmt(p.end_s)} s · ${fmt(p.duration_s)} s · X ${fmt(p.x_start_m)} → ${fmt(p.x_end_m)} m · ${fmt(p.speed_ms, 2)} m/s</div></div>
+      <div class="g">${sgn(p.gain_m)} m</div>
+      <div class="track"><i style="width:${100 * Math.abs(p.gain_m || 0) / gmax}%"></i></div></div>`).join("") ||
+    `<div class="t" style="color:var(--muted)">Aucun regroupement détecté.</div>`;
+  document.querySelectorAll(".phase").forEach(el => el.onclick = () => seek(+el.dataset.t));
+}
+
+function table() {
+  const rows = D.players.slice();
+  const cols = [["id", "N°"], ["team", "ÉQUIPE"], ["top_speed_kmh", "VMAX km/h", 1], ["avg_speed_kmh", "V. MOY", 1],
+                ["distance_m", "DIST. m", 0], ["sprints", "SPRINTS", 0], ["seconds", "SUIVI s", 1], ["seen_ratio", "VU %", 0]];
+  const maxV = Math.max(...rows.map(r => r.top_speed_kmh));
+  let key = "top_speed_kmh", asc = false;
+  const render = () => {
+    rows.sort((a, b) => (asc ? 1 : -1) * ((a[key] > b[key]) - (a[key] < b[key])));
+    $("players").innerHTML = "<tr>" + cols.map(([k, n, d]) => `<th class="${d !== undefined ? "num" : ""}" data-k="${k}">${n}</th>`).join("") + "</tr>" +
+      rows.map(r => "<tr>" + cols.map(([k, n, d]) => {
+        if (k === "team") return `<td><i class="dot" style="background:${teamCol[r.team === "dark" ? 0 : 1]}"></i>${meta.teams[r.team].name}</td>`;
+        if (k === "top_speed_kmh") return `<td class="num"><span class="bar" style="width:${70 * r[k] / maxV}px;background:${teamCol[r.team === "dark" ? 0 : 1]}"></span> ${fmt(r[k], 1)}</td>`;
+        if (k === "seen_ratio") return `<td class="num">${fmt(r[k] * 100, 0)}</td>`;
+        return `<td class="${d !== undefined ? "num" : ""}">${d !== undefined ? fmt(r[k], d) : r[k]}</td>`;
+      }).join("") + "</tr>").join("");
+    document.querySelectorAll("#players th").forEach(th => th.onclick = () => { asc = key === th.dataset.k ? !asc : false; key = th.dataset.k; render(); });
+  };
+  render();
+}
+
+// ---------------------------------------------------------------- optional AI report (scripts/report.py)
+function report() {
+  fetch("data/report.md").then(r => r.ok ? r.text() : Promise.reject()).then(md => {
+    const esc = (t) => t.replace(/&/g, "&amp;").replace(/</g, "&lt;");
+    const inline = (t) => esc(t).replace(/\*\*(.+?)\*\*/g, "<b>$1</b>");
+    let html = "", inList = false;
+    for (const raw of md.split("\n")) {
+      const line = raw.trim();
+      if (/^[-*] /.test(line)) { if (!inList) { html += "<ul>"; inList = true; } html += `<li>${inline(line.slice(2))}</li>`; continue; }
+      if (inList) { html += "</ul>"; inList = false; }
+      if (!line) continue;
+      if (line.startsWith("#")) html += `<h3>${inline(line.replace(/^#+\s*/, ""))}</h3>`;
+      else html += `<p>${inline(line)}</p>`;
+    }
+    if (inList) html += "</ul>";
+    $("report").innerHTML = html + `<div class="note">Texte généré par un modèle de langage à partir des seules statistiques ci-dessus : à lire comme une interprétation, pas comme une vérité terrain.</div>`;
+    $("reportCard").hidden = false;
+  }).catch(() => {});
+}
+
+// ---------------------------------------------------------------- radar
+let R = {};
+function setupRadar() {
+  const p = meta.pitch, pad = 4;
+  const c = $("radar"), W = c.clientWidth * devicePixelRatio;
+  const s = W / (p.length + 2 * p.in_goal + 2 * pad);
+  c.width = W; c.height = Math.round((p.width + 2 * pad) * s);
+  R = { c, ctx: c.getContext("2d"), s, pad, p };
+}
+window.addEventListener("resize", () => { setupRadar(); chart(); draw(); });
+const toPx = (x, y) => [(x + R.p.in_goal + R.pad) * R.s, (R.p.width - y + R.pad) * R.s];
+
+function drawPitch(ctx) {
+  const p = R.p, s = R.s;
+  ctx.fillStyle = "#1f3d26"; ctx.fillRect(0, 0, R.c.width, R.c.height);
+  let [x0, y0] = toPx(-p.in_goal, p.width), [x1, y1] = toPx(p.length + p.in_goal, 0);
+  ctx.fillStyle = "#2a4a2e"; ctx.fillRect(x0, y0, x1 - x0, y1 - y0);
+  for (let x = 0; x < p.length; x += 20) { const [a, b] = toPx(x, p.width), [c2] = toPx(x + 10, 0); ctx.fillStyle = "#2f5333"; ctx.fillRect(a, b, c2 - a, y1 - y0); }
+  ctx.strokeStyle = "rgba(240,245,240,0.85)"; ctx.lineWidth = Math.max(1, s / 6);
+  const line = (ax, ay, bx, by, dash) => { ctx.setLineDash(dash ? [s * 2, s * 1.5] : []); ctx.beginPath(); ctx.moveTo(...toPx(ax, ay)); ctx.lineTo(...toPx(bx, by)); ctx.stroke(); };
+  line(-p.in_goal, 0, p.length + p.in_goal, 0); line(-p.in_goal, p.width, p.length + p.in_goal, p.width);
+  for (const x of [-p.in_goal, 0, 22, 50, p.length - 22, p.length, p.length + p.in_goal]) line(x, 0, x, p.width);
+  for (const x of [40, 60, 5, p.length - 5]) line(x, 0, x, p.width, true);
+  for (const y of [5, 15, p.width - 15, p.width - 5]) line(0, y, p.length, y, true);
+  ctx.setLineDash([]);
+}
+
+function lastFov(f) { for (let i = f; i >= 0; i--) if (F[i].fov) return F[i].fov; return null; }
+
+function draw() {
+  if (!R.ctx) return;
+  const f = frameIdx(), fr = F[f], ctx = R.ctx, s = R.s;
+  drawPitch(ctx);
+  if (show.vor && fr.p.length > 2) {
+    const step = Math.max(4, Math.round(s * 1.2));
+    const pts = fr.p.filter(q => q[1] < 2);
+    for (let py = 0; py < R.c.height; py += step) for (let px = 0; px < R.c.width; px += step) {
+      const x = (px + step / 2) / s - R.p.in_goal - R.pad, y = R.p.width - ((py + step / 2) / s - R.pad);
+      let best = 1e9, team = -1;
+      for (const q of pts) { const d = (q[2] - x) ** 2 + (q[3] - y) ** 2; if (d < best) { best = d; team = q[1]; } }
+      if (best < 100) { ctx.fillStyle = teamCol[team] + "40"; ctx.fillRect(px, py, step, step); }
+    }
+  }
+  if (show.fov) { const fov = lastFov(f); if (fov && fov.length > 2) {
+    ctx.beginPath(); fov.forEach(([x, y], i) => i ? ctx.lineTo(...toPx(x, y)) : ctx.moveTo(...toPx(x, y))); ctx.closePath();
+    ctx.fillStyle = "rgba(255,255,255,0.08)"; ctx.fill(); ctx.strokeStyle = "rgba(255,255,255,0.6)"; ctx.lineWidth = 1; ctx.stroke(); } }
+  if (fr.g != null) { ctx.setLineDash([s * 1.6, s]); ctx.strokeStyle = meta.colors.gain; ctx.lineWidth = Math.max(2, s / 3);
+    ctx.beginPath(); ctx.moveTo(...toPx(fr.g, 0)); ctx.lineTo(...toPx(fr.g, R.p.width)); ctx.stroke(); ctx.setLineDash([]); }
+  if (fr.d) {
+    const pts = fr.d.pts; ctx.lineWidth = Math.max(2, s / 3.5); ctx.strokeStyle = teamCol[fr.d.t];
+    ctx.beginPath(); pts.forEach(([x, y], i) => i ? ctx.lineTo(...toPx(x, y)) : ctx.moveTo(...toPx(x, y))); ctx.stroke();
+    for (const g of fr.d.gaps) { ctx.strokeStyle = meta.colors.gap; ctx.lineWidth = Math.max(3, s / 2.2);
+      ctx.beginPath(); ctx.moveTo(...toPx(...g.a)); ctx.lineTo(...toPx(...g.b)); ctx.stroke(); }
+  }
+  if (fr.r) { const [x, y] = toPx(fr.r[0], fr.r[1]); ctx.strokeStyle = "#fff"; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.arc(x, y, 3.2 * s, 0, 7); ctx.stroke(); }
+  if (show.trail) {
+    const hist = {};
+    for (let k = Math.max(0, f - 30); k <= f; k++) for (const q of F[k].p) (hist[q[0]] ||= []).push(q);
+    for (const id in hist) { const h = hist[id]; if (h.length < 3) continue; ctx.strokeStyle = teamCol[h[0][1]] + "aa"; ctx.lineWidth = Math.max(1, s / 5);
+      ctx.beginPath(); h.forEach((q, i) => i ? ctx.lineTo(...toPx(q[2], q[3])) : ctx.moveTo(...toPx(q[2], q[3]))); ctx.stroke(); }
+  }
+  const font = getComputedStyle(document.body).fontFamily;
+  for (const q of fr.p) { const [x, y] = toPx(q[2], q[3]);
+    ctx.beginPath(); ctx.arc(x, y, s * 0.95 + 1.5, 0, 7); ctx.fillStyle = "#111"; ctx.fill();
+    ctx.beginPath(); ctx.arc(x, y, s * 0.95, 0, 7); ctx.fillStyle = teamCol[q[1]]; ctx.fill();
+    if (q[1] < 2) { ctx.fillStyle = "#fff"; ctx.font = `600 ${Math.round(s * 1.25)}px ${font}`;
+      ctx.textAlign = "center"; ctx.fillText(q[0], x, y - s * 1.4); } }
+  $("time").textContent = `${fmt(f / meta.fps)} s · image ${f}`;
+  live(fr, f); timeline(f); chartCursor(f);
+}
+
+function live(fr, f) {
+  const phase = fr.r ? `${fr.r[2].toUpperCase()} ${fr.e ?? ""} · ${fmt(fr.r[3])} s` : "JEU OUVERT";
+  const att = fr.a == null ? "—" : meta.teams[teamKey(fr.a)].name;
+  const top = fr.p.filter(q => q[1] < 2).sort((a, b) => b[4] - a[4])[0];
+  $("livestats").innerHTML = [
+    ["PHASE", phase], ["ATTAQUE", att],
+    ["TERRAIN GAGNÉ", fr.tg != null ? `${sgn(fr.tg)} m${fr.pg != null ? ` (phase ${sgn(fr.pg)} m)` : ""}` : "—"],
+    ["LIGNE DÉFENSIVE", fr.d ? `${sgn(fr.d.ls, 2)} m/s · ${fr.d.pts.length} alignés` : "—"],
+    ["INTERVALLE", fr.d && fr.d.gaps.length ? `${fmt(Math.max(...fr.d.gaps.map(g => g.w)))} m` : "aucun"],
+    ["PLUS RAPIDE (INSTANT)", top && top[4] > 0 ? `n°${top[0]} · ${fmt(top[4])} km/h` : "—"]]
+    .map(([k, v]) => `<div><div class="k">${k}</div><div>${v}</div></div>`).join("");
+}
+
+// ---------------------------------------------------------------- timeline + chart
+function timeline(f) {
+  const c = $("timeline"), W = c.clientWidth * devicePixelRatio, H = c.clientHeight * devicePixelRatio;
+  if (c.width !== W) { c.width = W; c.height = H; c.onclick = (e) => { const r = c.getBoundingClientRect(); seek((e.clientX - r.left) / r.width * F.length / meta.fps); }; }
+  const ctx = c.getContext("2d"), n = F.length, dpr = devicePixelRatio;
+  ctx.clearRect(0, 0, W, H);
+  for (let i = 0; i < n; i++) {
+    const fr = F[i], x = i / n * W, w = W / n + 1;
+    ctx.fillStyle = fr.r ? "#e8e8e8" : "#06D6A0"; ctx.fillRect(x, H * 0.08, w, H * 0.40);
+    if (fr.a != null) { ctx.fillStyle = teamCol[fr.a]; ctx.fillRect(x, H * 0.56, w, H * 0.12); }
+    if (fr.d && fr.d.gaps.length) { ctx.fillStyle = meta.colors.gap; ctx.fillRect(x, H * 0.76, w, H * 0.12); }
+  }
+  ctx.font = `700 ${13 * dpr}px ${getComputedStyle(document.body).fontFamily}`; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+  for (const p of D.summary.phases || []) {
+    const a = p.start_s * meta.fps / n * W, b = p.end_s * meta.fps / n * W;
+    ctx.fillStyle = "#14161a"; ctx.fillRect(a - 1.5 * dpr, H * 0.08, 3 * dpr, H * 0.40);
+    if (b - a > 90 * dpr) { ctx.fillStyle = "#1a1a1a"; ctx.fillText(`R${p.id}  ${sgn(p.gain_m)} m`, (a + b) / 2, H * 0.28); }
+  }
+  if (f != null) { ctx.fillStyle = meta.colors.gain; ctx.fillRect(f / n * W - 2 * dpr, 0, 4 * dpr, H); }
+}
+
+let CH = null;
+function chart() {
+  const c = $("chart"), W = c.clientWidth * devicePixelRatio, H = c.clientHeight * devicePixelRatio, dpr = devicePixelRatio;
+  c.width = W; c.height = H;
+  const ctx = c.getContext("2d"), n = F.length, padL = 44 * dpr, padB = 26 * dpr, padT = 12 * dpr;
+  const tg = F.map(fr => fr.tg);
+  const vals = tg.filter(v => v != null);
+  const yMax = Math.max(5, Math.ceil((Math.max(0, ...vals) + 2) / 5) * 5), yMin = Math.min(0, Math.floor(Math.min(0, ...vals) / 5) * 5);
+  const X = i => padL + i / (n - 1) * (W - padL - 8 * dpr), Y = v => H - padB - (v - yMin) / (yMax - yMin) * (H - padB - padT);
+  CH = { ctx, W, H, X, Y, padB, padT, base: null };
+  ctx.fillStyle = "#14161a"; ctx.fillRect(0, 0, W, H);
+  // phase bands
+  for (const p of D.summary.phases || []) {
+    ctx.fillStyle = "rgba(255,255,255,0.05)"; ctx.fillRect(X(p.start_s * meta.fps), padT, X(p.end_s * meta.fps) - X(p.start_s * meta.fps), H - padB - padT);
+  }
+  ctx.font = `${12 * dpr}px ${getComputedStyle(document.body).fontFamily}`; ctx.fillStyle = "#9aa0a8"; ctx.textBaseline = "middle";
+  for (let v = yMin; v <= yMax; v += 5) { ctx.strokeStyle = "#2a2e35"; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(padL, Y(v)); ctx.lineTo(W, Y(v)); ctx.stroke(); ctx.fillText((v > 0 ? "+" : "") + v, 8 * dpr, Y(v)); }
+  for (let t = 0; t <= n / meta.fps; t += 5) ctx.fillText(`${t} s`, X(t * meta.fps) - 8 * dpr, H - 10 * dpr);
+  // area + line
+  ctx.beginPath(); let open = false, firstX = null, lastX = null;
+  tg.forEach((v, i) => { if (v == null) return; if (!open) { ctx.moveTo(X(i), Y(0)); firstX = X(i); open = true; } ctx.lineTo(X(i), Y(v)); lastX = X(i); });
+  if (open) { ctx.lineTo(lastX, Y(0)); ctx.closePath(); const g = ctx.createLinearGradient(0, padT, 0, H - padB); g.addColorStop(0, "rgba(255,214,10,0.35)"); g.addColorStop(1, "rgba(255,214,10,0.02)"); ctx.fillStyle = g; ctx.fill(); }
+  ctx.strokeStyle = meta.colors.gain; ctx.lineWidth = 2.5 * dpr; ctx.beginPath(); open = false;
+  tg.forEach((v, i) => { if (v == null) { open = false; return; } if (!open) { ctx.moveTo(X(i), Y(v)); open = true; } else ctx.lineTo(X(i), Y(v)); });
+  ctx.stroke();
+  CH.base = ctx.getImageData(0, 0, W, H);
+}
+function chartCursor(f) {
+  if (!CH || !CH.base) return;
+  const { ctx, X, H, padB, padT } = CH;
+  ctx.putImageData(CH.base, 0, 0);
+  ctx.strokeStyle = "rgba(255,255,255,0.7)"; ctx.lineWidth = 1.5 * devicePixelRatio;
+  ctx.beginPath(); ctx.moveTo(X(f), padT); ctx.lineTo(X(f), H - padB); ctx.stroke();
+}
+</script>
+</body>
+</html>

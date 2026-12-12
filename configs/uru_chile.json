@@ -1,0 +1,202 @@
+{
+  "name": "uruguay_chile_2023",
+  "video": "data/clips/uru_chile.mp4",
+  "subtitle": "Uruguay – Chili · test-match 2023 · Estadio Charrúa",
+  "source": {
+    "title": "2023 Rugby World Cup warm-up matches - Uruguay vs Chile - Video 4",
+    "author": "NaBUru38",
+    "license": "CC BY-SA 4.0",
+    "url": "https://commons.wikimedia.org/wiki/File:2023_Rugby_World_Cup_warm-up_matches_-_Uruguay_vs_Chile_-_Video_4.webm",
+    "trim": "2.0 s to 83.3 s of the original file (the end is a fast whip-pan the camera tracker cannot follow)"
+  },
+  "teams": {
+    "dark": {
+      "name": "Chili"
+    },
+    "light": {
+      "name": "Uruguay"
+    }
+  },
+  "referee_colour": "neon",
+  "calibration": {
+    "frame": 1020,
+    "notes": "Solid cross line = halfway (X=50), dashed cross line = 10 m line (X=60). Chosen over 22/10 m and 22/5 m because players then measure 1.80 m (2.8 m otherwise); the far 15 m/5 m marks fall on X=40 and X=60 as expected. The far 15 m / 5 m marks and touchline only line up with a 66 m wide pitch (70 m leaves them 3-5 m short), so the pitch width is set to 66 m.",
+    "f_init": 5900,
+    "f_prior": [
+      5900,
+      1500
+    ],
+    "exclude_people": {
+      "min_x": 0,
+      "min_bottom": 470,
+      "max_bottom": 1078
+    },
+    "search": {
+      "yaw_deg": [
+        20,
+        30,
+        40
+      ],
+      "X": [
+        65,
+        75
+      ],
+      "height": [
+        4,
+        7
+      ],
+      "Y": [
+        -18,
+        -25
+      ]
+    },
+    "lines": {
+      "halfway": {
+        "p1": [
+          0,
+          678
+        ],
+        "p2": [
+          931,
+          506
+        ],
+        "tol": 10
+      },
+      "10_right": {
+        "p1": [
+          700,
+          1030
+        ],
+        "p2": [
+          1800,
+          535
+        ],
+        "tol": 10,
+        "x": [
+          650,
+          1800
+        ]
+      },
+      "15m_near": {
+        "p1": [
+          745,
+          805
+        ],
+        "p2": [
+          1520,
+          857
+        ],
+        "tol": 8,
+        "x": [
+          [
+            745,
+            1060
+          ],
+          [
+            1250,
+            1520
+          ]
+        ]
+      },
+      "5m_near": {
+        "p1": [
+          230,
+          1012
+        ],
+        "p2": [
+          1100,
+          1075
+        ],
+        "tol": 8,
+        "x": [
+          [
+            230,
+            560
+          ],
+          [
+            800,
+            1100
+          ]
+        ]
+      },
+      "15m_far": {
+        "p1": [
+          85,
+          455
+        ],
+        "p2": [
+          1825,
+          534
+        ],
+        "tol": 6,
+        "x": [
+          [
+            85,
+            351
+          ],
+          [
+            1672,
+            1825
+          ]
+        ],
+        "refine": 0
+      },
+      "5m_far": {
+        "p1": [
+          449,
+          423
+        ],
+        "p2": [
+          1919,
+          490
+        ],
+        "tol": 6,
+        "x": [
+          [
+            449,
+            732
+          ],
+          [
+            1859,
+            1919
+          ]
+        ],
+        "refine": 0
+      },
+      "touch_far": {
+        "p1": [
+          1703,
+          470
+        ],
+        "p2": [
+          1765,
+          468
+        ],
+        "tol": 5,
+        "x": [
+          1700,
+          1770
+        ],
+        "refine": 0
+      }
+    },
+    "mask": {
+      "tophat": 21,
+      "thresh": 25
+    }
+  },
+  "camera": {
+    "zoom": true,
+    "ignore_bottom": 0.1
+  },
+  "snapshots": [
+    300,
+    1020,
+    1500,
+    2100
+  ],
+  "pitch": {
+    "width": 66.0,
+    "max_y": 61.0
+  }
+}

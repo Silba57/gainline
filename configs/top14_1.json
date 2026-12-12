@@ -1,0 +1,137 @@
+{
+  "name": "top14_lyon_toulouse_1",
+  "video": "data/clips/top14_1.mp4",
+  "source": {
+    "title": "2017-18 Top 14 Lyon vs Toulouse - rugby à 15 - video 1",
+    "author": "Benoît Prieur",
+    "license": "CC0 1.0 (public domain)",
+    "url": "https://commons.wikimedia.org/wiki/File:2017-18_Top_14_Lyon_vs_Toulouse_-_rugby_%C3%A0_15_-_video_1.webm"
+  },
+  "teams": {
+    "dark": {
+      "name": "Noirs",
+      "color": [
+        46,
+        52,
+        230
+      ]
+    },
+    "light": {
+      "name": "Blancs",
+      "color": [
+        245,
+        245,
+        245
+      ]
+    }
+  },
+  "calibration": {
+    "frame": 0,
+    "lines": {
+      "touch_near": {
+        "p1": [
+          90,
+          735
+        ],
+        "p2": [
+          1920,
+          905
+        ],
+        "tol": 14,
+        "x": [
+          [
+            100,
+            1000
+          ],
+          [
+            1190,
+            1910
+          ]
+        ]
+      },
+      "5m_near": {
+        "p1": [
+          1045,
+          722
+        ],
+        "p2": [
+          1540,
+          752
+        ],
+        "tol": 12,
+        "x": [
+          [
+            1050,
+            1530
+          ],
+          [
+            120,
+            570
+          ]
+        ]
+      },
+      "15m_near": {
+        "p1": [
+          1420,
+          655
+        ],
+        "p2": [
+          1700,
+          665
+        ],
+        "tol": 8,
+        "x": [
+          [
+            1380,
+            1720
+          ]
+        ]
+      },
+      "5m_right": {
+        "p1": [
+          1465,
+          790
+        ],
+        "p2": [
+          1890,
+          620
+        ],
+        "tol": 10,
+        "x": [
+          [
+            1440,
+            1910
+          ]
+        ]
+      }
+    },
+    "exclude_people": {
+      "min_x": 110,
+      "max_bottom": 800
+    },
+    "notes": "The dashed cross line on the right of frame 0 is the 5 m line in front of the right try line (X=95). Confirmed with the far goal posts (X=0) visible around frame 660.",
+    "search": {
+      "yaw_deg": [
+        15,
+        25,
+        35,
+        45
+      ],
+      "X": [
+        40,
+        60,
+        80,
+        100,
+        115
+      ],
+      "height": [
+        2.5,
+        5
+      ],
+      "Y": [
+        -8,
+        -15
+      ]
+    }
+  }
+}
