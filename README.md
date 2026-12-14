@@ -34,7 +34,7 @@
 | Plus longue séquence | R4 : 13,1 s de regroupements uruguayens, +2,5 m |
 | Ligne défensive | 7 à 8 défenseurs alignés en moyenne, quasi immobile (±0,02 m/s) |
 | Intervalle > 10 m près du regroupement | Défense chilienne : 16 % du temps (max 21 m) · défense uruguayenne : 33 % (max 23 m) |
-| Vitesse max fiable | 23,9 km/h (n°155, Uruguay, à 76,5 s) |
+| Vitesse max fiable | 23,9 km/h (piste 155, Uruguay, à 76,5 s) |
 | Distance cumulée des joueurs visibles | Uruguay 1 534 m · Chili 1 171 m |
 | Joueurs suivis | 20,8 par image en moyenne, arbitre identifié sur 60 % des images |
 
@@ -69,7 +69,7 @@ Le projet a d'abord été construit sur un extrait de Top 14 filmé depuis le bo
 | Regroupements détectés | 2, couvrant 98 % de l'extrait (+8,4 m puis +5,1 m) |
 | Ligne défensive des Noirs | **recule** à 0,69 m/s (médiane), 6,7 défenseurs alignés en moyenne |
 | Intervalle > 10 m près du regroupement | 21 % du temps (max 23,9 m) |
-| Vitesse max fiable | 23,7 km/h (n°6, Blancs, à 25,2 s) |
+| Vitesse max fiable | 23,7 km/h (piste 6, Blancs, à 25,2 s) |
 
 Les autres médias de la v1 sont dans [`docs/v1/`](docs/v1/). Pour la refaire : `bash scripts/get_data.sh top14_1` puis `python scripts/run.py configs/top14_1.json`.
 </details>
@@ -187,7 +187,7 @@ docs/           médias du README (v2 ; v1 dans docs/v1/)
 
 - **Une seule caméra.** Côté opposé, à 90 m, un pixel représente une trentaine de centimètres en profondeur : les positions y sont précises à 2 ou 3 m près. Le pipeline le sait et masque les vitesses douteuses plutôt que d'inventer des sprints.
 - **Le tri joueurs / staff est géométrique.** Un joueur qui passe au-delà de la ligne des 5 m opposée (le lanceur en touche, par exemple) est ignoré.
-- **Les numéros sont des numéros de suivi, pas de maillot.** Dans les regroupements, les identités se perdent : la v2 produit 134 pistes de plus de 2 s pour une trentaine de joueurs, donc un même joueur peut changer de numéro.
+- **Les numéros sont des numéros de suivi, pas de maillot** (« piste » dans le dashboard). Dans les regroupements, les identités se perdent : la v2 produit 134 pistes de plus de 2 s pour une trentaine de joueurs, donc un même joueur peut changer de numéro.
 - **Ruck ou maul ?** Le type de regroupement n'est pas distingué : il faudrait suivre le ballon (souvent caché) ou la pose des joueurs.
 - **Les mouvements de caméra très brusques cassent le suivi.** La fin de la vidéo source (un panoramique fouetté vers l'en-but) est coupée : l'analyse s'arrête à 83,3 s.
 - **Calibration semi-automatique.** Il faut indiquer à la main quelles lignes sont visibles sur une image de référence. La détection automatique des lignes et de leur identité est la prochaine étape.

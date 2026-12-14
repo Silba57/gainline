@@ -48,6 +48,8 @@
   th, td { text-align: left; padding: 7px 8px; border-bottom: 1px solid var(--line); white-space: nowrap; }
   th { color: var(--muted); font-weight: 600; font-size: 13px; letter-spacing: 1px; cursor: pointer; }
   td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+  .note { color: var(--muted); font-size: 14px; margin: -4px 0 10px; }
+  .note button { background: none; border: 0; padding: 0; color: var(--text); font: inherit; text-decoration: underline; cursor: pointer; }
   .bar { height: 8px; border-radius: 4px; display: inline-block; vertical-align: middle; }
   .heat { display: grid; grid-template-columns: 1fr; gap: 12px; }
   .heat img { width: 100%; border-radius: 8px; display: block; }
@@ -126,7 +128,8 @@
       </div>
     </div>
     <div>
-      <h2>JOUEURS SUIVIS (≥ 2 s) · VITESSE, DISTANCE, SPRINTS</h2>
+      <h2>PISTES SUIVIES · VITESSE, DISTANCE, SPRINTS</h2>
+      <p class="note">Numéros de suivi, les mêmes que sur la vidéo et le radar, pas des numéros de maillot. Un joueur perdu dans un regroupement repart avec un nouveau numéro : c'est pourquoi il y a plus de pistes que de joueurs. <span id="pfilter"></span></p>
       <div style="max-height:420px;overflow:auto"><table id="players"></table></div>
     </div>
   </section>
@@ -187,7 +190,7 @@ function kpis() {
     ["REGROUPEMENTS", `${s.breakdowns}`, `${fmt(s.breakdown_time_share * 100, 0)} % du temps · ${ph.length ? fmt(ph.reduce((a, p) => a + (p.speed_ms || 0), 0) / ph.length, 2) + " m/s d'avancée" : ""}`],
     ["LIGNE DÉFENSIVE", def ? `${sgn(def.defence_line_speed_ms, 2)} m/s` : "—", def ? `${def.name} · ${def.defence_line_speed_ms < 0 ? "recule" : "monte"} (médiane) · ${fmt(def.defenders_in_line_avg)} alignés` : ""],
     ["INTERVALLES", def ? `${fmt((def.defence_gap_share || 0) * 100, 0)} %` : "—", def ? `du temps, trou > 10 m près du regroupement · max ${fmt(def.defence_max_gap_m)} m` : ""],
-    ["VITESSE MAX", fp ? `${fmt(fp.speed_kmh)} km/h` : "—", fp ? `n°${fp.id} · ${meta.teams[fp.team].name} · à ${fmt(fp.at_s)} s` : ""],
+    ["VITESSE MAX", fp ? `${fmt(fp.speed_kmh)} km/h` : "—", fp ? `piste ${fp.id} · ${meta.teams[fp.team].name} · à ${fmt(fp.at_s)} s` : ""],
     ["DISTANCE PARCOURUE", `${fmt(d.distance_total_m, 0)} / ${fmt(l.distance_total_m, 0)} m`, `${d.name} / ${l.name} · somme des joueurs`],
     ["SUIVI", fmt(tr.players_per_frame_avg), `joueurs par image · ${tr.tracks_over_2s ?? "—"} pistes ≥ 2 s`],
   ];
@@ -210,8 +213,10 @@ function phases() {
 }
 
 function table() {
-  const rows = D.players.slice();
-  const cols = [["id", "N°"], ["team", "ÉQUIPE"], ["top_speed_kmh", "VMAX km/h", 1], ["avg_speed_kmh", "V. MOY", 1],
+  const LONG_S = 20, fastId = D.summary.fastest_player?.id, all = D.players.slice();
+  const long = all.filter(r => r.seconds >= LONG_S || r.id === fastId);
+  let showAll = !long.length, rows = showAll ? all : long;
+  const cols = [["id", "PISTE"], ["team", "ÉQUIPE"], ["top_speed_kmh", "VMAX km/h", 1], ["avg_speed_kmh", "V. MOY", 1],
                 ["distance_m", "DIST. m", 0], ["sprints", "SPRINTS", 0], ["seconds", "SUIVI s", 1], ["seen_ratio", "VU %", 0]];
   const maxV = Math.max(...rows.map(r => r.top_speed_kmh));
   let key = "top_speed_kmh", asc = false;
@@ -225,6 +230,11 @@ function table() {
         return `<td class="${d !== undefined ? "num" : ""}">${d !== undefined ? fmt(r[k], d) : r[k]}</td>`;
       }).join("") + "</tr>").join("");
     document.querySelectorAll("#players th").forEach(th => th.onclick = () => { asc = key === th.dataset.k ? !asc : false; key = th.dataset.k; render(); });
+    $("pfilter").innerHTML = long.length === all.length ? "" : showAll
+      ? `${all.length} pistes de 2 s ou plus. <button id="ptoggle">N'afficher que celles de ${LONG_S} s ou plus</button>`
+      : `${long.length} pistes sur ${all.length} : celles de ${LONG_S} s ou plus${fastId != null ? ", et la plus rapide" : ""}. <button id="ptoggle">Tout afficher</button>`;
+    const btn = $("ptoggle");
+    if (btn) btn.onclick = () => { showAll = !showAll; rows = showAll ? all : long; render(); };
   };
   render();
 }
@@ -330,7 +340,7 @@ function live(fr, f) {
     ["TERRAIN GAGNÉ", fr.tg != null ? `${sgn(fr.tg)} m${fr.pg != null ? ` (phase ${sgn(fr.pg)} m)` : ""}` : "—"],
     ["LIGNE DÉFENSIVE", fr.d ? `${sgn(fr.d.ls, 2)} m/s · ${fr.d.pts.length} alignés` : "—"],
     ["INTERVALLE", fr.d && fr.d.gaps.length ? `${fmt(Math.max(...fr.d.gaps.map(g => g.w)))} m` : "aucun"],
-    ["PLUS RAPIDE (INSTANT)", top && top[4] > 0 ? `n°${top[0]} · ${fmt(top[4])} km/h` : "—"]]
+    ["PLUS RAPIDE (INSTANT)", top && top[4] > 0 ? `piste ${top[0]} · ${fmt(top[4])} km/h` : "—"]]
     .map(([k, v]) => `<div><div class="k">${k}</div><div>${v}</div></div>`).join("");
 }
 
