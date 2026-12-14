@@ -197,6 +197,7 @@ docs/           médias du README (v2 ; v1 dans docs/v1/)
 
 ## Crédits et licences
 
+- Code : **[GNU AGPL-3.0](LICENSE)**, comme Ultralytics YOLO26 sur lequel il s'appuie. Les médias tirés des vidéos gardent leur propre licence, détaillée ci-dessous.
 - Vidéo v2 : [« 2023 Rugby World Cup warm-up matches – Uruguay vs Chile – Video 4 »](https://commons.wikimedia.org/wiki/File:2023_Rugby_World_Cup_warm-up_matches_-_Uruguay_vs_Chile_-_Video_4.webm), NaBUru38, Wikimedia Commons, **[CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)**. Les images et vidéos tirées de cet extrait (`docs/*.webp`, `docs/*.jpg`, `docs/dashboard.png`, `dashboard/data/gainline_broadcast.mp4`) sont des versions modifiées (analyse incrustée, extrait coupé) et sont diffusées sous la même licence CC BY-SA 4.0.
 - Vidéo v1 : [« 2017-18 Top 14 Lyon vs Toulouse – rugby à 15 – video 1 »](https://commons.wikimedia.org/wiki/File:2017-18_Top_14_Lyon_vs_Toulouse_-_rugby_%C3%A0_15_-_video_1.webm), Benoît Prieur, Wikimedia Commons, **CC0 1.0** (domaine public).
 - Détection : [Ultralytics YOLO26](https://github.com/ultralytics/ultralytics) (licence AGPL-3.0).
