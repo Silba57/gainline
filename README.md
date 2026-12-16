@@ -3,7 +3,7 @@
 **Une vidéo de match filmée au téléphone → des joueurs suivis en mètres réels, une vue tactique 2D, la ligne d'avantage, la ligne défensive et ses intervalles, et des statistiques de match.**
 *Computer vision for rugby union: player tracking on the pitch plane from a single handheld phone video.*
 
-**[▶ Ouvrir le dashboard interactif](https://silba57.github.io/gainline/)**
+**[▶ Ouvrir le dashboard interactif](https://basile-rosier.github.io/gainline/)**
 
 ![GainLine — rendu broadcast](docs/hero.webp)
 
